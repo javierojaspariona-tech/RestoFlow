@@ -52,6 +52,7 @@ public class CarritoController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Cantidad(int id, int cantidad)
     {
+        if (cantidad < 0 || cantidad > 99) return BadRequest(); //Validación adicional para la cantidad.
         _carrito.CambiarCantidad(id, cantidad);
         return RedirectToAction(nameof(Index));
     }

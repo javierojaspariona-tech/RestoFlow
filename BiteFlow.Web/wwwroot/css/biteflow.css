@@ -176,6 +176,19 @@ a {
     box-shadow: none;
 }
 
+.btn-vaciar {
+    /*Boton Vaciar Carrito*/
+    display: flex;
+    justify-content: flex-end;
+    margin: 15px;
+}
+
+.qty-input::-webkit-inner-spin-button,
+.qty-input::-webkit-outer-spin-button {
+    /*Oculta botones de flecha del input*/
+    display: none;
+}
+
 /* ---------- Cabecera de página ---------- */
 .page-head {
     display: flex;

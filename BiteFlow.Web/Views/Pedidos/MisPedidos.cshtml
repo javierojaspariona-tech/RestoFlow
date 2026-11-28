@@ -22,7 +22,10 @@ else
                     <tr>
                         <td class="fw-semibold">@p.Codigo</td>
                         <td>@p.FechaPedido.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@p.Modalidad @(p.NumeroMesa.HasValue ? $"· Mesa {p.NumeroMesa}" : "")</td>
+                        <td>
+                            @(p.Modalidad == "ParaLlevar" ? "Para Llevar" : p.Modalidad) <!--Corrige el texto "ParaLlevar"-->
+                            @(p.NumeroMesa.HasValue ? $"· Mesa {p.NumeroMesa}" : "")
+                        </td>
                         <td class="fw-semibold">S/ @p.Total.ToString("0.00")</td>
                         <td><span class="badge-estado est-@((p.Estado ?? "").ToLowerInvariant())">@p.Estado</span></td>
                         <td class="text-end">

@@ -32,8 +32,12 @@ else
                         <td>
                             <form asp-action="Cantidad" method="post" class="d-flex gap-2 m-0">
                                 <input type="hidden" name="id" value="@i.IdProducto" />
-                                <input type="number" name="cantidad" value="@i.Cantidad" min="0" max="99" class="form-control form-control-sm qty-input" />
-                                <button class="btn btn-sm btn-line">Actualizar</button>
+                                
+
+
+                                <button type="button" onclick="CambiarCantidad(this, -1)" class="btn btn-sm btn-line">-</button>
+                                <input type="number" name="cantidad" value="@i.Cantidad" min="0" max="99" class="form-control form-control-sm qty-input"/>
+                                <button type="button" onclick="CambiarCantidad(this, +1)" class="btn btn-sm btn-line">+</button>
                             </form>
                         </td>
                         <td class="fw-semibold">S/ @i.Importe.ToString("0.00")</td>
@@ -47,6 +51,11 @@ else
                 }
             </tbody>
         </table>
+        <!--Boton Vaciar Carrito-->
+        <form asp-controller="Carrito" asp-action="Vaciar" method="post" class="btn-vaciar">
+        <button type="submit" class="btn btn-danger">Vaciar Carrito</button>
+        </form>
+
     </div>
 
     <div class="row justify-content-end mt-4">
@@ -109,5 +118,18 @@ else
                 mesa.focus();
             }
         });
+        //Funcion para cambiar la cantidad en el form del pedido.
+        function CambiarCantidad(boton, valor)
+            {
+                let formulario = boton.parentElement; //obtiene formulario
+                let cantidad = formulario.querySelector('[name="cantidad"]'); //Atributo cantidad
+
+                cantidad.value = Number(cantidad.value) + valor; //Aplica valor
+
+                if(cantidad.value < 0) cantidad.value = 0;//Valida limites
+                if(cantidad.value > 99) cantidad.value = 99;
+
+                formulario.requestSubmit();//Actualiza form (vista)
+            }
     </script>
 }
