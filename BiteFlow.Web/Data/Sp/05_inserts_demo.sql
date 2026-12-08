@@ -105,12 +105,3 @@ GO
 
 SELECT Codigo, Modalidad, NumeroMesa, Estado, Subtotal, Igv, Total FROM dbo.Pedido WHERE Codigo LIKE N'DEMO-%' ORDER BY Codigo;
 GO
-
-
-/* ===== ACTUALIZAR IMAGEN DE UN PRODUCTO ===== */
-UPDATE dbo.Producto
-SET ImagenURL = N'/image/Tarta tres leches con fresa y canela.png'
-WHERE Nombre = N'Tres Leches';
-GO
-
-Select * from Producto

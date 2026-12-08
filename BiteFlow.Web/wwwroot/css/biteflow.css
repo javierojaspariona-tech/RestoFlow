@@ -427,10 +427,18 @@ a.card-link {
     border-radius: 28px;
     overflow: hidden;
     box-shadow: var(--bf-shadow);
+
+    position: relative;
+    overflow: hidden;
 }
 
 .hero-body {
     padding: clamp(1.5rem, 4vw, 3rem);
+
+
+
+    position: relative;
+    z-index: 1;
 }
 
 .hero h1 {
@@ -463,6 +471,18 @@ a.card-link {
 .hero-check {
     height: 28px;
     background: repeating-conic-gradient(var(--bf-navy) 0% 25%, #fff 0% 50%) 0 0 / 56px 56px;
+}
+
+.hero-burger {
+    position: absolute;
+    height: 100%;
+    width: auto;
+    max-height: 500px;
+    right: 0;
+    bottom: 0;
+    object-fit: contain;
+    z-index: 5;
+    pointer-events: none;
 }
 
 /* ---------- Filtros ---------- */
@@ -633,3 +653,53 @@ a.card-link {
     #printableReceipt { position: fixed; left: 0; top: 0; width: 100%; border: none; }
 }
 
+/* ===== RESPONSIVE HERO ===== */
+
+/* Tablets */
+@media (max-width: 768px) {
+    .hero {
+        min-height: 350px;
+    }
+
+    .hero-body {
+        max-width: 65%;
+    }
+
+    .hero-burger {
+        height: 60%;
+        right: -3%;
+        bottom: 0;
+    }
+
+    .hero-body h1 {
+        font-size: 2rem;
+    }
+}
+
+/* Celulares */
+@media (max-width: 576px) {
+    .hero {
+        min-height: 430px;
+    }
+
+    .hero-body {
+        max-width: 100%;
+        padding-bottom: 180px;
+    }
+
+        .hero-body h1 {
+            font-size: 1.7rem;
+        }
+
+        .hero-body p {
+            font-size: 0.9rem;
+            max-width: 95%;
+        }
+
+    .hero-burger {
+        height: 45%;
+        max-height: 190px;
+        right: 0;
+        bottom: 0;
+    }
+}
