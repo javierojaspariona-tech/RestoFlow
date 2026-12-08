@@ -263,6 +263,13 @@ a.card-link {
     background: var(--bf-cream);
 }
 
+/*Buscador del Catalogo*/
+.buscador {
+    display:flex;
+    align-items:center;
+    gap: 10px;
+}
+
 /* ---------- Formularios ---------- */
 .form-label {
     font-weight: 600;
@@ -380,6 +387,38 @@ a.card-link {
         color: var(--bf-orange);
     }
 
+/*Mantiene oculta la ventana de validacion de vaciar carrito*/
+.validar-vaciado-carrito {
+    /*Oculta y ajusta a la ventana*/
+    display: none;
+    position: fixed;
+
+    /*Lo centra*/
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+
+    /*Color, margen, borde, y profundidad.*/
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    border: solid 4px;
+    border-color: orange;
+
+    z-index: 1000;
+
+}
+
+.fondo-validar-vaciado-carrito {/*Genera un capa oscura de fondo*/
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+}
 /* ---------- Hero ---------- */
 .hero {
     background: var(--bf-blue);
@@ -593,3 +632,4 @@ a.card-link {
     #printableReceipt, #printableReceipt * { visibility: visible; }
     #printableReceipt { position: fixed; left: 0; top: 0; width: 100%; border: none; }
 }
+

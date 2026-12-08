@@ -51,9 +51,11 @@ else
                 }
             </tbody>
         </table>
-        <!--Boton Vaciar Carrito-->
-        <form asp-controller="Carrito" asp-action="Vaciar" method="post" class="btn-vaciar">
-        <button type="submit" class="btn btn-danger">Vaciar Carrito</button>
+
+        <form asp-controller="Carrito" asp-action="Vaciar" method="post" class="btn-vaciar" id="form-vaciar">
+
+        <button type="button" class="btn btn-danger" onclick="mostrarValidacion()" >Vaciar Carrito</button>
+
         </form>
 
     </div>
@@ -80,7 +82,19 @@ else
                         </select>
                         <div id="mesaBox" hidden class="mb-3">
                             <label class="form-label" for="NumeroMesa">Número de mesa</label>
-                            <input name="NumeroMesa" id="NumeroMesa" type="number" min="1" max="99" class="form-control" />
+
+                            <select name="NumeroMesa" id="NumeroMesa" class="form-select">
+                                <option value="">Selecciona una Mesa</option>
+                                @{
+                                        int mesa = 1;
+                                        while (mesa <= 99)
+                                        {
+                                            <option value="@mesa">Mesa @mesa</option>
+                                            mesa++;
+                                        }
+                                 }
+                            </select>
+                            
                             <div class="text-danger small mt-1" id="mesaError" hidden>Indica un número de mesa entre 1 y 99.</div>
                         </div>
                         <label class="form-label" for="Observacion">Observación</label>
@@ -95,6 +109,15 @@ else
             </div>
         </div>
     </div>
+
+    <div class="fondo-validar-vaciado-carrito"></div>
+    <div class="validar-vaciado-carrito">
+        <h3>¿Deseas vaciar tu carrito?</h3>
+        <button onclick="respuestaValidacion(false)" class="btn btn-primary">No, seguir viendo</button>
+        <button onclick="respuestaValidacion(true)" class="btn btn-danger">Si</button>
+        
+    </div>
+
 }
 
 @section Scripts {
@@ -110,13 +133,12 @@ else
         });
         if (form) form.addEventListener('submit', function (e) {
             if (m.value !== 'Mesa') return;
-            var n = parseInt(mesa.value, 10);
-            if (isNaN(n) || n < 1 || n > 99) {
-                e.preventDefault();
-                document.getElementById('mesaError').hidden = false;
-                mesa.classList.add('input-validation-error');
-                mesa.focus();
+
+            if (mesa.value == ''){
+            e.preventDefault();
+            mesa.focus();
             }
+            
         });
         //Funcion para cambiar la cantidad en el form del pedido.
         function CambiarCantidad(boton, valor)
@@ -131,5 +153,31 @@ else
 
                 formulario.requestSubmit();//Actualiza form (vista)
             }
+
+            function mostrarValidacion()
+            {
+                document.querySelector(".validar-vaciado-carrito").style.display = "block";
+                document.querySelector(".fondo-validar-vaciado-carrito").style.display = "block";
+            }
+
+            function respuestaValidacion(respuesta)
+            {
+                document.querySelector(".validar-vaciado-carrito").style.display = "none";
+                document.querySelector(".fondo-validar-vaciado-carrito").style.display = "none";
+                if (respuesta == false)
+                {
+                    return;
+                }
+                else
+                {
+                    document.getElementById("form-vaciar").submit();
+                    document.querySelector(".fondo-validar-vaciado-carrito").style.display = "none";
+                    document.querySelector(".validar-vaciado-carrito").style.display = "none";
+                }
+            }
+
+
+
+
     </script>
 }
