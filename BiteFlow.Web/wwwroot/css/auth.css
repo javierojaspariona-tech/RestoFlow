@@ -1,0 +1,79 @@
+/* ==========================================================
+   Pantallas de acceso BiteFlow (Login / Registro)
+   Diseño horizontal: panel azul a la izquierda, formulario a la derecha.
+   ========================================================== */
+.auth-wrap { max-width: 920px; margin-inline: auto; }
+.auth-wrap.auth-wide { max-width: 1040px; }
+
+.auth-card {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    background: #fff;
+    border: 2px solid var(--bf-line);
+    border-radius: 24px;
+    box-shadow: var(--bf-shadow);
+    overflow: hidden;
+}
+
+/* ---- Panel izquierdo ---- */
+.auth-side {
+    position: relative;
+    background: var(--bf-blue);
+    color: #fff;
+    padding: 2rem 2rem 3.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.25rem;
+}
+.auth-side h1 {
+    color: #fff;
+    font-weight: 800;
+    line-height: 1.1;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin: 0 0 .4rem;
+}
+.auth-side p { color: rgba(255,255,255,.88); margin: 0; }
+.auth-check {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
+    background: repeating-conic-gradient(var(--bf-navy) 0% 25%, #fff 0% 50%) 0 0 / 44px 44px;
+}
+
+/* ---- Panel derecho (formulario) ---- */
+.auth-main {
+    padding: 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* ---- Mensaje de error general (ej. "Correo o contraseña incorrectos") ---- */
+.validation-box.validation-summary-errors {
+    background: #FDE0DC;
+    border: 2px solid #B3261E;
+    border-radius: 12px;
+    color: #7A1812;
+    padding: .6rem .9rem;
+    font-size: .85rem;
+}
+.validation-box ul { margin: 0; padding-left: 1.1rem; }
+
+/* ---- Celulares: el panel azul pasa arriba y se hace compacto ---- */
+@media (max-width: 767.98px) {
+    .auth-card { grid-template-columns: 1fr; }
+    .auth-side {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        padding: 1.25rem 1.5rem 2rem;
+    }
+    .auth-side .admin-icon { flex: 0 0 auto; }
+    .auth-side h1 { font-size: 1.5rem; }
+    .auth-main { padding: 1.5rem; }
+}
+
+/* ---- Laptops con poca altura ---- */
+@media (min-width: 768px) and (max-height: 720px) {
+    .auth-side { padding-top: 1.5rem; padding-bottom: 3rem; }
+    .auth-main { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+}
