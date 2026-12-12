@@ -77,3 +77,14 @@
     .auth-side { padding-top: 1.5rem; padding-bottom: 3rem; }
     .auth-main { padding-top: 1.5rem; padding-bottom: 1.5rem; }
 }
+
+/* ---- Campo de contraseña con ojito ---- */
+.pass-field { position: relative; }
+.pass-field .form-control { padding-right: 2.9rem; }
+.pass-toggle {
+    position: absolute; top: 50%; right: .55rem; transform: translateY(-50%);
+    width: 34px; height: 34px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: transparent;
+    color: var(--bf-muted); font-size: 1.1rem; cursor: pointer;
+}
+.pass-toggle:hover { color: var(--bf-navy); background: var(--bf-cream); }

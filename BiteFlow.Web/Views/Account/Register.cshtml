@@ -1,5 +1,9 @@
 @model RegistroClienteViewModel
-@{ ViewData["Title"] = "Crear cuenta"; }
+@{
+    ViewData["Title"] = "Crear cuenta";
+    var ret = ViewBag.ReturnUrl as string;
+    var urlLogin = Url.Action("Login", "Account", string.IsNullOrWhiteSpace(ret) ? null : new { returnUrl = ret });
+}
 
 <div class="auth-wrap auth-wide">
     <div class="auth-card">
@@ -15,16 +19,17 @@
 
         <section class="auth-main">
             <form method="post" novalidate>
+                <input type="hidden" name="returnUrl" value="@ret" />
                 <div asp-validation-summary="ModelOnly" class="validation-box mb-3"></div>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label asp-for="Nombres" class="form-label"></label>
-                        <input asp-for="Nombres" class="form-control" autocomplete="given-name" />
+                        <input asp-for="Nombres" class="form-control" autocomplete="given-name" maxlength="100" data-solo-letras />
                         <span asp-validation-for="Nombres" class="text-danger"></span>
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Apellidos" class="form-label"></label>
-                        <input asp-for="Apellidos" class="form-control" autocomplete="family-name" />
+                        <input asp-for="Apellidos" class="form-control" autocomplete="family-name" maxlength="100" data-solo-letras />
                         <span asp-validation-for="Apellidos" class="text-danger"></span>
                     </div>
                     <div class="col-md-6">
@@ -33,33 +38,43 @@
                         <span asp-validation-for="Correo" class="text-danger"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="Telefono" class="form-label"></label>
-                        <input asp-for="Telefono" class="form-control" autocomplete="tel" />
+                        <label asp-for="Telefono" class="form-label">Celular (opcional)</label>
+                        <input asp-for="Telefono" type="tel" inputmode="numeric" maxlength="9" class="form-control"
+                               autocomplete="tel-national" placeholder="987654321" data-solo-telefono />
                         <span asp-validation-for="Telefono" class="text-danger"></span>
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Password" class="form-label">Contraseña (mínimo 8 caracteres)</label>
-                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                        <div class="pass-field">
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <button type="button" class="pass-toggle" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
                         <span asp-validation-for="Password" class="text-danger"></span>
                     </div>
                     <div class="col-md-6">
                         <label asp-for="ConfirmarPassword" class="form-label"></label>
-                        <input asp-for="ConfirmarPassword" type="password" class="form-control" autocomplete="new-password" />
+                        <div class="pass-field">
+                            <input asp-for="ConfirmarPassword" type="password" class="form-control" autocomplete="new-password" />
+                            <button type="button" class="pass-toggle" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
                         <span asp-validation-for="ConfirmarPassword" class="text-danger"></span>
                     </div>
                     <div class="col-12">
                         <label asp-for="Direccion" class="form-label"></label>
-                        <input asp-for="Direccion" class="form-control" autocomplete="street-address" />
+                        <input asp-for="Direccion" class="form-control" autocomplete="street-address" maxlength="250" />
                         <span asp-validation-for="Direccion" class="text-danger"></span>
                     </div>
                 </div>
 
                 <button class="btn btn-brand w-100 mt-4">Crear cuenta</button>
             </form>
-            <p class="text-center small mt-4 mb-0">¿Ya tienes cuenta? <a asp-action="Login" class="fw-semibold">Inicia sesión</a></p>
+            <p class="text-center small mt-4 mb-0">¿Ya tienes cuenta? <a href="@urlLogin" class="fw-semibold">Inicia sesión</a></p>
         </section>
 
     </div>
 </div>
 
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+}

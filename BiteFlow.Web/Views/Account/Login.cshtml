@@ -1,5 +1,9 @@
 @model LoginViewModel
-@{ ViewData["Title"] = "Iniciar sesión"; }
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    var ret = ViewBag.ReturnUrl as string;
+    var urlRegistro = Url.Action("Register", "Account", string.IsNullOrWhiteSpace(ret) ? null : new { returnUrl = ret });
+}
 
 <div class="auth-wrap">
     <div class="auth-card">
@@ -25,16 +29,22 @@
                 </div>
                 <div class="mb-4">
                     <label asp-for="Password" class="form-label"></label>
-                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <div class="pass-field">
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <button type="button" class="pass-toggle" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                    </div>
                     <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
 
                 <button class="btn btn-brand w-100">Iniciar sesión</button>
             </form>
-            <p class="text-center small mt-4 mb-0">¿No tienes cuenta? <a asp-action="Register" class="fw-semibold">Regístrate</a></p>
+            <p class="text-center small mt-4 mb-0">¿No tienes cuenta? <a href="@urlRegistro" class="fw-semibold">Regístrate</a></p>
         </section>
 
     </div>
 </div>
 
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+}
