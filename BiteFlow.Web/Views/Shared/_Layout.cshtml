@@ -74,7 +74,6 @@
                     @if (auth)
                     {
                         <span class="text-white small d-none d-lg-inline">@User.Identity!.Name</span>
-                        <span class="role-chip">@rolActual</span>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                             <button class="btn btn-sm btn-outline-light">Salir</button>
                         </form>

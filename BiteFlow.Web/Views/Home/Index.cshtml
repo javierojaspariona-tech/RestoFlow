@@ -101,24 +101,40 @@ else
         <p class="mb-0 mt-2">No encontramos productos con ese filtro.</p>
     </div>
 }
-
 @section Scripts {
     <script>
         (function () {
-            var cat = '', q = '';
+            var cat = '', q = [];
             var items = document.querySelectorAll('.item');
             var contador = document.getElementById('contador');
             var vacio = document.getElementById('sinResultados');
+
+            // Quita tildes, mayúsculas y signos especiales
+            function limpiar(s) {
+                return (s || '').toLowerCase()
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9\s]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            // Se limpia una sola vez el texto de cada producto
+            items.forEach(function (el) { el._texto = limpiar(el.dataset.nombre); });
+
             function aplicar() {
                 var visibles = 0;
                 items.forEach(function (el) {
-                    var ok = (cat === '' || el.dataset.cat === cat) && (q === '' || el.dataset.nombre.indexOf(q) !== -1);
+                    var coincideCat = (cat === '' || el.dataset.cat === cat);
+                    // Todas las palabras escritas deben aparecer (en cualquier orden)
+                    var coincideTexto = q.every(function (palabra) { return el._texto.indexOf(palabra) !== -1; });
+                    var ok = coincideCat && coincideTexto;
                     el.hidden = !ok;
                     if (ok) visibles++;
                 });
                 if (contador) contador.textContent = visibles;
                 if (vacio) vacio.hidden = visibles !== 0;
             }
+
             document.querySelectorAll('#filtros .chip').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     document.querySelectorAll('#filtros .chip').forEach(function (b) { b.classList.remove('active'); });
@@ -127,8 +143,13 @@ else
                     aplicar();
                 });
             });
+
             var buscar = document.getElementById('buscar');
-            if (buscar) buscar.addEventListener('input', function () { q = this.value.trim().toLowerCase(); aplicar(); });
+            if (buscar) buscar.addEventListener('input', function () {
+                var t = limpiar(this.value);
+                q = t === '' ? [] : t.split(' ');
+                aplicar();
+            });
         })();
     </script>
 }
