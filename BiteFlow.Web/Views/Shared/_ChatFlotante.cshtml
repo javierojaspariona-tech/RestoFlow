@@ -1,0 +1,201 @@
+@inject IConfiguration Config
+@{
+    // El chat no se muestra al personal (administrador / cajero)
+    var esStaff = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Cajero);
+    var c = Config.GetSection("Chatbot");
+    var wsp = c["WhatsApp"] ?? "";
+    var wspUrl = $"https://wa.me/{wsp}?text={Uri.EscapeDataString("Hola, quisiera hacer una consulta.")}";
+}
+
+@if (!esStaff)
+{
+    <div id="chatFab" class="chat-fab">
+        <div id="chatPanel" class="chat-panel" hidden role="dialog" aria-label="Chat de atención">
+            <div class="chat-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="chat-avatar">B</span>
+                    <div class="lh-sm">
+                        <strong>BiteFlow</strong>
+                        <small class="d-block opacity-75">Asistente virtual</small>
+                    </div>
+                </div>
+                <button type="button" class="chat-close" id="chatCerrar" aria-label="Cerrar chat">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="chat-body" id="chatMensajes"></div>
+
+            <div class="chat-opciones" id="chatOpciones" hidden>
+                <button type="button" class="chat-opcion" data-msg="¿Qué me recomiendas de la carta?">
+                    Recomendaciones de la carta <i class="bi bi-chevron-right"></i>
+                </button>
+                <button type="button" class="chat-opcion" data-msg="¿Cuál es el horario y la ubicación?">
+                    Horarios y ubicación <i class="bi bi-chevron-right"></i>
+                </button>
+                <a class="chat-opcion chat-opcion-wsp" href="@wspUrl" target="_blank" rel="noopener">
+                    <span><i class="bi bi-whatsapp me-2"></i>Hablar con una persona</span>
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+            </div>
+
+            <form id="chatForm" class="chat-input" autocomplete="off">
+                <input type="text" id="chatTexto" class="form-control" placeholder="Escribe tu consulta" maxlength="300" aria-label="Mensaje" />
+                <button class="btn btn-brand" aria-label="Enviar"><i class="bi bi-send-fill"></i></button>
+            </form>
+        </div>
+
+        <button type="button" id="chatAbrir" class="chat-btn" aria-label="Abrir chat" aria-expanded="false">
+            <i class="bi bi-chat-dots-fill icon-open"></i>
+            <i class="bi bi-x-lg icon-close"></i>
+        </button>
+    </div>
+
+    <script>
+    (function () {
+        // Datos del negocio (vienen de appsettings.json) para las respuestas sin internet
+        var INFO = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+            wsp = wsp,
+            horario = c["Horario"],
+            direccion = c["Direccion"]
+        }));
+
+        var fab = document.getElementById('chatFab');
+        var panel = document.getElementById('chatPanel');
+        var btnAbrir = document.getElementById('chatAbrir');
+        var msgs = document.getElementById('chatMensajes');
+        var form = document.getElementById('chatForm');
+        var texto = document.getElementById('chatTexto');
+        var opciones = document.getElementById('chatOpciones');
+        var historial = [];
+        var saludado = false;
+        var ocupado = false;
+
+        var esperar = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+        function wspUrl(t) { return 'https://wa.me/' + INFO.wsp + '?text=' + encodeURIComponent(t || 'Hola, quisiera hacer una consulta.'); }
+        function bajar() { msgs.scrollTop = msgs.scrollHeight; }
+
+        function burbuja(txt, tipo) {
+            var d = document.createElement('div');
+            d.className = 'msg ' + tipo;
+            d.textContent = txt;                       // textContent evita XSS
+            msgs.appendChild(d); bajar();
+            return d;
+        }
+        function escribiendo() {
+            var d = document.createElement('div');
+            d.className = 'msg bot typing';
+            d.innerHTML = '<span></span><span></span><span></span>';
+            msgs.appendChild(d); bajar();
+            return d;
+        }
+        function botonWsp(ultimoMensaje) {
+            var a = document.createElement('a');
+            a.className = 'msg-wsp';
+            a.href = wspUrl(ultimoMensaje);
+            a.target = '_blank'; a.rel = 'noopener';
+            a.innerHTML = '<i class="bi bi-whatsapp me-2"></i>Continuar por WhatsApp';
+            msgs.appendChild(a); bajar();
+        }
+
+        // Respuestas predeterminadas (sin internet o si la API falla)
+        function respuestaLocal(t) {
+            t = t.toLowerCase();
+            var r = function (txt, wsp) { return { texto: txt, wsp: !!wsp }; };
+            if (/horario|hora|abren|cierran|atienden/.test(t)) return r('Nuestro horario es: ' + INFO.horario + '.');
+            if (/ubica|direcci|donde|dónde|local/.test(t)) return r('Estamos en ' + INFO.direccion + '.');
+            if (/pago|yape|plin|tarjeta|efectivo/.test(t)) return r('El pago se realiza en caja: efectivo, Yape/Plin o tarjeta.');
+            if (/delivery|env[ií]o|reparto|domicilio/.test(t)) return r('Por ahora no tenemos delivery a domicilio. Puedes hacer tu pedido para llevar o para consumir en el local.');
+            if (/recomien|carta|men[uú]|plato|popular/.test(t)) return r('Puedes ver todos los platos con sus precios en la carta de esta página. Si quieres una recomendación personalizada, te atiende una persona por WhatsApp.', true);
+            if (/pedido|orden|estado/.test(t)) return r('Puedes revisar el estado de tu pedido en la sección «Mis pedidos». Si tienes algún problema con él, escríbenos por WhatsApp.', true);
+            if (/reserva|evento|cumple|grupo/.test(t)) return r('Las reservas y pedidos para grupos los gestiona una persona del equipo. Escríbenos por WhatsApp.', true);
+            return r('En este momento no puedo responder esa consulta. Por WhatsApp te atiende una persona del equipo.', true);
+        }
+
+        async function responder(t) {
+            var inicio = Date.now();
+            var tip = escribiendo();
+            var res;
+
+            if (!navigator.onLine) {
+                res = respuestaLocal(t);
+            } else {
+                try {
+                    var ctrl = new AbortController();
+                    var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+                    var r = await fetch('/Chatbot/Mensaje', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ historial: historial.slice(-8) }),
+                        signal: ctrl.signal
+                    });
+                    clearTimeout(timer);
+                    if (!r.ok) throw new Error('http ' + r.status);
+                    var d = await r.json();
+                    res = { texto: d.respuesta, wsp: d.whatsapp };
+                } catch (e) {
+                    res = respuestaLocal(t);
+                }
+            }
+
+            // Pausa minima para que se sienta natural, segun el largo de la respuesta
+            var espera = Math.min(600 + res.texto.length * 12, 2200) - (Date.now() - inicio);
+            if (espera > 0) await esperar(espera);
+
+            tip.remove();
+            burbuja(res.texto, 'bot');
+            historial.push({ role: 'assistant', content: res.texto });
+            if (res.wsp) botonWsp(t);
+        }
+
+        async function enviar(t) {
+            if (!t || ocupado) return;
+            ocupado = true;
+            opciones.hidden = true;
+            burbuja(t, 'user');
+            historial.push({ role: 'user', content: t });
+            await responder(t);
+            ocupado = false;
+            texto.focus();
+        }
+
+        async function saludar() {
+            saludado = true;
+            var tip = escribiendo();
+            await esperar(900);
+            tip.remove();
+            burbuja('Hola, bienvenido a BiteFlow. ¿En qué podemos ayudarte?', 'bot');
+            await esperar(350);
+            opciones.hidden = false;
+            texto.focus();
+        }
+
+        function toggle(abrir) {
+            fab.classList.toggle('abierto', abrir);
+            btnAbrir.setAttribute('aria-expanded', abrir);
+            if (abrir) {
+                // Pequena demora al abrir para que no aparezca de golpe
+                setTimeout(function () {
+                    panel.hidden = false;
+                    if (!saludado) saludar(); else texto.focus();
+                }, 250);
+            } else {
+                panel.hidden = true;
+            }
+        }
+
+        btnAbrir.addEventListener('click', function () { toggle(!fab.classList.contains('abierto')); });
+        document.getElementById('chatCerrar').addEventListener('click', function () { toggle(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var t = texto.value.trim(); texto.value = '';
+            enviar(t);
+        });
+        opciones.querySelectorAll('button.chat-opcion').forEach(function (b) {
+            b.addEventListener('click', function () { enviar(b.dataset.msg); });
+        });
+    })();
+    </script>
+}
