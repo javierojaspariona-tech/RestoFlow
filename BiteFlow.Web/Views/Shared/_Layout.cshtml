@@ -78,11 +78,15 @@
                     }
                     @if (!esStaff)
                     {
-                        <a class="btn btn-brand btn-sm" asp-controller="Carrito" asp-action="Index">
-                            <i class="bi bi-bag me-1"></i>
-                            @if (cantidadCarrito > 0) { <span class="cart-count">@cantidadCarrito</span> }
+                        <a class="bf-cart-link" asp-controller="Carrito" asp-action="Index" aria-label="Carrito">
+                            <span class="bf-icon-cart" aria-hidden="true"></span>
+                            @if (cantidadCarrito > 0)
+                            {
+                                <span class="bf-cart-badge">@cantidadCarrito</span>
+                            }
                         </a>
                     }
+
                 </div>
             </div>
         </div>
