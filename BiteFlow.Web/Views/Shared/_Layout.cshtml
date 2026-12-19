@@ -64,13 +64,6 @@
                     }
                 </ul>
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
-                    @if (!esStaff)
-                    {
-                        <a class="btn btn-brand btn-sm" asp-controller="Carrito" asp-action="Index">
-                            <i class="bi bi-bag me-1"></i>Carrito
-                            @if (cantidadCarrito > 0) { <span class="cart-count">@cantidadCarrito</span> }
-                        </a>
-                    }
                     @if (auth)
                     {
                         <span class="text-white small d-none d-lg-inline">@User.Identity!.Name</span>
@@ -82,6 +75,13 @@
                     {
                         <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Login">Ingresar</a>
                         <a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Register">Crear cuenta</a>
+                    }
+                    @if (!esStaff)
+                    {
+                        <a class="btn btn-brand btn-sm" asp-controller="Carrito" asp-action="Index">
+                            <i class="bi bi-bag me-1"></i>
+                            @if (cantidadCarrito > 0) { <span class="cart-count">@cantidadCarrito</span> }
+                        </a>
                     }
                 </div>
             </div>
