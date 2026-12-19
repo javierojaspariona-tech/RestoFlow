@@ -87,7 +87,7 @@ else
                             <span class="price">S/ @p.Precio.ToString("0.00")</span>
                             @if (puedePedir)
                             {
-                                <form asp-controller="Carrito" asp-action="Agregar" method="post" class="m-0">
+                                <form asp-controller="Carrito" asp-action="Agregar" method="post" class="m-0 js-agregar">
                                     <input type="hidden" name="id" value="@p.IdProducto" />
                                     <input type="hidden" name="volver" value="carta" />
                                     <button class="btn btn-brand btn-sm"><i class="bi bi-plus-lg me-1"></i>Agregar</button>
@@ -154,5 +154,26 @@ else
                 aplicar();
             });
         })();
+    </script>
+    <script>
+        document.addEventListener('submit', async function (e) {
+            var f = e.target;
+            if (!f.matches('form.js-agregar')) return;
+            e.preventDefault();
+            var btn = f.querySelector('button');
+            btn.disabled = true;                       // evita doble clic
+            try {
+                var r = await fetch(f.action, {
+                    method: 'POST',
+                    body: new FormData(f),             // incluye el token antiforgery
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                var d = await r.json();
+                if (r.ok && d.ok) { bfCarrito(d.cantidad); bfToast(d.mensaje); }
+                else bfToast(d.mensaje || 'No se pudo agregar el producto.', true);
+            } catch (err) {
+                bfToast('No se pudo agregar. Revisa tu conexión e intenta de nuevo.', true);
+            } finally { btn.disabled = false; }
+        });
     </script>
 }

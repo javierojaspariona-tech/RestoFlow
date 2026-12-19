@@ -80,10 +80,7 @@
                     {
                         <a class="bf-cart-link" asp-controller="Carrito" asp-action="Index" aria-label="Carrito">
                             <span class="bf-icon-cart" aria-hidden="true"></span>
-                            @if (cantidadCarrito > 0)
-                            {
-                                <span class="bf-cart-badge">@cantidadCarrito</span>
-                            }
+                            <span class="bf-cart-badge" id="cartBadge" @(cantidadCarrito > 0 ? "" : "hidden")>@cantidadCarrito</span>
                         </a>
                     }
 
@@ -109,6 +106,28 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+        <div id="bfToast" class="toast bf-toast" role="status" aria-live="polite" aria-atomic="true" data-bs-delay="2200">
+            <div class="d-flex align-items-center">
+                <div class="toast-body fw-semibold" id="bfToastMsg"></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+            </div>
+        </div>
+    </div>
+    <script>
+        window.bfToast = function (msg, error) {
+            var el = document.getElementById('bfToast');
+            document.getElementById('bfToastMsg').textContent = msg;
+            el.classList.toggle('bf-toast-error', !!error);
+            bootstrap.Toast.getOrCreateInstance(el).show();
+        };
+        window.bfCarrito = function (n) {
+            var b = document.getElementById('cartBadge');
+            if (!b) return;
+            b.textContent = n;
+            b.hidden = n <= 0;
+        };
+    </script>
     <partial name="_ChatFlotante" />
 
     @await RenderSectionAsync("Scripts", required: false)

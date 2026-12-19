@@ -766,6 +766,25 @@ a.card-link {
     filter: drop-shadow(0 0 0.5px currentColor);
 }
 
+.bf-cart-badge[hidden] {
+    display: none;
+}
+
+.bf-toast {
+    background: var(--bf-navy);
+    color: #fff;
+    border: 2px solid var(--bf-ink);
+    border-radius: 14px;
+    box-shadow: var(--bf-shadow);
+}
+
+    .bf-toast .btn-close {
+        filter: invert(1);
+    }
+
+    .bf-toast.bf-toast-error {
+        background: #B3261E;
+    }
 
 
 

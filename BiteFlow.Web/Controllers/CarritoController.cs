@@ -30,22 +30,27 @@ public class CarritoController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Agregar(int id, string? volver = null, CancellationToken ct = default)
     {
+        var esAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
         var p = (await _catalogo.ProductosPublicosAsync(ct)).FirstOrDefault(x => x.IdProducto == id);
         if (p == null)
-        { TempData["Error"] = "Producto no disponible."; return RedirectToAction("Index", "Home"); }
-        var items = _carrito.Obtener(); 
-        var item = items.FirstOrDefault(x => x.IdProducto == id); 
-        if (item == null) items.Add(new() 
-        { 
-            IdProducto = id, 
-            Nombre = p.Nombre, 
-            Precio = p.Precio, 
-            Cantidad = 1, 
-            ImagenUrl = p.ImagenUrl 
-        }); else 
+        {
+            if (esAjax) return NotFound(new { ok = false, mensaje = "Producto no disponible." });
+            TempData["Error"] = "Producto no disponible.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        var items = _carrito.Obtener();
+        var item = items.FirstOrDefault(x => x.IdProducto == id);
+        if (item == null)
+            items.Add(new() { IdProducto = id, Nombre = p.Nombre, Precio = p.Precio, Cantidad = 1, ImagenUrl = p.ImagenUrl });
+        else
             item.Cantidad++;
-        HttpContext.Session.SetString("BiteFlow.Carrito", System.Text.Json.JsonSerializer.Serialize(items)); 
-        TempData["Success"] = "Producto agregado al carrito."; 
+        HttpContext.Session.SetString("BiteFlow.Carrito", System.Text.Json.JsonSerializer.Serialize(items));
+
+        if (esAjax)   //quite tempdata
+            return Json(new { ok = true, mensaje = $"{p.Nombre} agregado al pedido", cantidad = items.Sum(x => x.Cantidad) });
+
+        TempData["Success"] = "Producto agregado al carrito.";
         return volver == "carta" ? RedirectToAction("Index", "Home") : RedirectToAction(nameof(Index));
     }
 
