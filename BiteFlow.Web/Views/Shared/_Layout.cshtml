@@ -34,10 +34,19 @@
     <nav class="navbar navbar-expand-lg bf-nav">
         <div class="container">
             <a class="bf-brand" asp-controller="Home" asp-action="Index">BiteFlow</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menú">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="nav">
+            <div class="d-flex align-items-center gap-2 ms-auto order-lg-3">
+                @if (!esStaff)
+                {
+                    <a class="bf-cart-link" asp-controller="Carrito" asp-action="Index" aria-label="Carrito">
+                        <span class="bf-icon-cart" aria-hidden="true"></span>
+                        <span class="bf-cart-badge" id="cartBadge" @(cantidadCarrito > 0 ? "" : "hidden")>@cantidadCarrito</span>
+                    </a>
+                }
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+            <div class="collapse navbar-collapse order-lg-2" id="nav">
                 <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0 gap-1">
                     <li class="nav-item"><a class="nav-link @(ctrl == "Home" && !enAdmin ? "active" : "")" asp-controller="Home" asp-action="Index">Carta</a></li>
                     @if (esCliente)
@@ -63,7 +72,7 @@
                         </li>
                     }
                 </ul>
-                <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0 me-lg-2">
                     @if (auth)
                     {
                         <span class="text-white small d-none d-lg-inline">@User.Identity!.Name</span>
@@ -76,14 +85,6 @@
                         <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Login">Ingresar</a>
                         <a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Register">Crear cuenta</a>
                     }
-                    @if (!esStaff)
-                    {
-                        <a class="bf-cart-link" asp-controller="Carrito" asp-action="Index" aria-label="Carrito">
-                            <span class="bf-icon-cart" aria-hidden="true"></span>
-                            <span class="bf-cart-badge" id="cartBadge" @(cantidadCarrito > 0 ? "" : "hidden")>@cantidadCarrito</span>
-                        </a>
-                    }
-
                 </div>
             </div>
         </div>
@@ -92,9 +93,15 @@
     <main class="container py-4 py-lg-5">
         @foreach (var key in new[] { "Ok", "Success", "Mensaje" })
         {
-            if (TempData[key] is string ok) { <div class="alert alert-success alert-dismissible fade show" role="alert">@ok<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div> }
+            if (TempData[key] is string ok)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">@ok<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
+            }
         }
-        @if (TempData["Error"] is string err) { <div class="alert alert-danger alert-dismissible fade show" role="alert">@err<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div> }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">@err<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
+        }
         @RenderBody()
     </main>
 

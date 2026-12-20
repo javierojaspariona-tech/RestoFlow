@@ -11,6 +11,9 @@ public class CategoriasController : Controller
     private readonly ProductoRepository _s;
     public CategoriasController(ProductoRepository s) => _s = s;
 
+    private bool EsAjax() =>
+        string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);
+
     public async Task<IActionResult> Index(CancellationToken ct) => View(await _s.CategoriasAsync(ct));
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -34,8 +37,17 @@ public class CategoriasController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id, CancellationToken ct)
     {
-        try { await _s.EliminarCategoriaAsync(id, ct); TempData["Success"] = "Categoría desactivada."; }
-        catch (InvalidOperationException ex) { TempData["Error"] = ex.Message; }
+        try
+        {
+            var activo = await _s.EliminarCategoriaAsync(id, ct);
+            if (EsAjax()) return Json(new { ok = true, activo });
+            TempData["Success"] = activo ? "Categoría activada." : "Categoría desactivada.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            if (EsAjax()) return BadRequest(new { ok = false, mensaje = ex.Message });
+            TempData["Error"] = ex.Message;
+        }
         return RedirectToAction(nameof(Index));
     }
 }

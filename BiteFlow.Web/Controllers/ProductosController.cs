@@ -17,7 +17,6 @@ public class ProductosController : Controller
         return View(await _s.ProductosAsync(ct));
     }
 
-    // Crea (IdProducto = 0) o edita (IdProducto > 0) desde el modal.
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Guardar(ProductoViewModel m, CancellationToken ct)
     {
@@ -28,7 +27,16 @@ public class ProductosController : Controller
         }
         try
         {
-            await _s.GuardarProductoAsync(new Producto { IdProducto = m.IdProducto, Nombre = m.Nombre, Descripcion = m.Descripcion, Precio = m.Precio!.Value, IdCategoria = m.IdCategoria!.Value, ImagenUrl = m.ImagenUrl, Disponible = m.Disponible }, ct);
+            await _s.GuardarProductoAsync(new Producto
+            {
+                IdProducto = m.IdProducto,
+                Nombre = m.Nombre,
+                Descripcion = m.Descripcion,
+                Precio = m.Precio!.Value,
+                IdCategoria = m.IdCategoria!.Value,
+                ImagenUrl = m.ImagenUrl,
+                Disponible = m.Disponible
+            }, ct);
             TempData["Success"] = m.IdProducto == 0 ? "Producto creado." : "Producto actualizado.";
         }
         catch (InvalidOperationException ex) { TempData["Error"] = ex.Message; }
@@ -38,7 +46,11 @@ public class ProductosController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id, CancellationToken ct)
     {
-        try { await _s.EliminarProductoAsync(id, ct); TempData["Success"] = "Producto desactivado."; }
+        try
+        {
+            var activo = await _s.CambiarEstadoProductoAsync(id, ct);
+            TempData["Success"] = activo ? "Producto activado." : "Producto desactivado.";
+        }
         catch (InvalidOperationException ex) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Index));
     }
