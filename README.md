@@ -1,173 +1,121 @@
-# BiteFlow — Guía del proyecto y división del trabajo
+# BiteFlow
 
-## 1. ¿De qué trata BiteFlow?
+Sistema web para gestionar un restaurante: muestra la carta, permite armar y confirmar pedidos, registra los pagos en caja y entrega reportes de ventas. Cada persona ve solo lo que le corresponde según su rol.
 
-BiteFlow es un sistema web para apoyar la gestión de un restaurante. Permite mostrar la carta de productos, armar pedidos desde un carrito y llevar el control de las operaciones principales del negocio, como productos, categorías, usuarios, pagos y reportes.
+## 1. ¿Qué incluye?
 
-La idea es que cada tipo de usuario pueda realizar las tareas que le corresponden. El cliente consulta la carta y registra sus pedidos; el personal de caja registra los pagos; y el administrador gestiona la información y revisa los resultados del negocio.
+- **Carta y categorías:** productos con precio, imagen y disponibilidad, organizados por categoría.
+- **Carrito y pedidos:** el cliente agrega productos, ajusta cantidades, confirma el pedido y revisa su historial.
+- **Pagos:** el cajero ve los pedidos pendientes y registra el pago con su comprobante.
+- **Acceso:** registro de clientes e inicio de sesión, con permisos según el rol.
+- **Reportes:** ventas por rango de fechas, con resultados en páginas.
+- **Administración:** gestión de productos, categorías y usuarios.
+- **Chatbot:** asistente de atención que responde con los datos del local.
 
-## 2. ¿Qué incluye el proyecto?
+## 2. Roles
 
-- **Carta y productos:** muestra los productos disponibles para que el cliente pueda revisar qué ofrece el restaurante.
-- **Categorías:** organiza los productos por grupos para que la carta sea más fácil de consultar.
-- **Carrito:** permite agregar productos, cambiar cantidades, quitar productos y revisar el importe antes de confirmar.
-- **Pedidos:** registra los pedidos del cliente, permite consultar su historial y ver el detalle de cada pedido.
-- **Pagos:** muestra los pedidos pendientes y permite registrar el pago desde el perfil autorizado.
-- **Usuarios y acceso:** contempla el inicio de sesión, el registro de clientes y el acceso según el rol del usuario.
-- **Reportes:** permite consultar información de ventas por fechas y revisar los resultados en páginas.
-- **Administración:** reúne las opciones que utiliza el administrador para gestionar el sistema.
+| Rol | Qué puede hacer |
+|---|---|
+| **Cliente** | Registrarse, ver la carta, usar el carrito, confirmar pedidos y ver sus pedidos. |
+| **Cajero** | Ver los pedidos pendientes y registrar pagos. |
+| **Administrador** | Gestionar productos, categorías y usuarios, y consultar reportes. También puede registrar pagos. |
 
-## 3. ¿Cómo funciona? (recorrido general)
+## 3. Recorrido general
 
-1. El usuario ingresa a BiteFlow y consulta la carta.
-2. Selecciona los productos que desea y los agrega al carrito.
-3. Revisa las cantidades y confirma el pedido.
-4. El pedido queda registrado para su atención y pago.
-5. El cajero o administrador autorizado consulta los pedidos pendientes y registra el pago.
-6. El administrador puede mantener los productos, categorías y usuarios, además de consultar los reportes de ventas.
+1. El usuario entra a BiteFlow y consulta la carta.
+2. Agrega productos al carrito y revisa las cantidades.
+3. Inicia sesión (o se registra) y confirma el pedido. Si venía del carrito, vuelve a él.
+4. El pedido queda **Pendiente** de pago.
+5. El cajero lo cobra y se genera el comprobante.
+6. El administrador mantiene la carta y revisa los reportes de ventas.
 
-El acceso a ciertas opciones depende del rol. Por eso, no todos los usuarios ven ni pueden realizar las mismas operaciones.
+## 4. Tecnologías
 
-## 4. Perfiles de usuario
+- ASP.NET Core MVC con **.NET 7** y C#
+- Vistas Razor y Bootstrap
+- SQL Server
+- Entity Framework Core (consultas generales) y ADO.NET (procedimientos almacenados de pagos y reportes)
+- Visual Studio 2022
 
-- **Cliente:** se registra o inicia sesión, consulta la carta, utiliza el carrito, confirma pedidos y revisa sus pedidos.
-- **Cajero:** consulta los pedidos pendientes de pago y registra los pagos.
-- **Administrador:** administra productos y categorías, revisa usuarios y consulta los reportes. También tiene acceso a las funciones de administración previstas en el sistema.
+## 5. Estructura del proyecto
 
-## 5. Organización del proyecto
+| Carpeta | Contenido |
+|---|---|
+| `Controllers/` | Reciben las acciones de la web y coordinan la respuesta. |
+| `Views/` | Las pantallas que ve el usuario. |
+| `Models/` | Las clases que representan los datos (productos, pedidos, pagos, usuarios…). |
+| `Data/` | Conexión a la base de datos y repositorios. |
+| `Data/Sp/` | Scripts SQL: esquema, datos iniciales y procedimientos almacenados. |
 
-El proyecto está organizado para separar las pantallas de las acciones que las controlan y de la información que se guarda:
+## 6. Cómo ejecutar el proyecto
 
-- **Controllers:** reciben las acciones realizadas desde la web y coordinan lo que debe suceder. Aquí se encuentran los controladores de acceso, carrito, categorías, pedidos, pagos, productos, reportes y usuarios.
-- **Views:** contienen las pantallas que ve el usuario.
-- **Models:** representan la información que utiliza el sistema, como productos, categorías, pedidos, pagos y usuarios.
-- **Data:** contiene la conexión y el acceso a la base de datos, además de los repositorios que apoyan las operaciones.
-- **Data/Sp:** contiene los scripts SQL para preparar la base de datos y los procedimientos almacenados incluidos en el proyecto.
+**Requisitos:** Visual Studio 2022, SDK de .NET 7 y SQL Server (sirve LocalDB).
 
-## 6. Herramientas utilizadas
+1. Clona el repositorio.
+2. Abre `BiteFlow.sln` con Visual Studio 2022. Los paquetes NuGet se restauran al compilar.
+3. En `BiteFlow.Web/appsettings.json`, revisa `DefaultConnection` y cámbiala si tu SQL Server es distinto. Por defecto usa LocalDB y la base `BiteFlowDb`.
+4. Crea la base de datos ejecutando en SQL Server, **en este orden**, los scripts de `BiteFlow.Web/Data/Sp/`:
+   1. `01_schema.sql`
+   2. `sp_registrar_pago.sql`
+   3. `sp_reporte_ventas_paginado.sql`
+   4. `02_seed.sql`
+5. Configura la clave del chatbot (ver el apartado siguiente). Sin ella, el chatbot no responde.
+6. Ejecuta `BiteFlow.Web` desde Visual Studio (F5).
 
-- ASP.NET Core MVC con .NET 7.
-- C# para la lógica del sistema.
-- Razor para las vistas.
-- SQL Server para almacenar la información.
-- Entity Framework Core para varias operaciones de acceso a datos.
-- ADO.NET para ejecutar los procedimientos almacenados utilizados por los módulos de pagos y reportes.
-- Visual Studio 2022 como entorno de desarrollo.
+### Clave de Gemini para el chatbot
 
-## 7. ¿Cómo preparar y ejecutar el proyecto?
+La clave **no está en el repositorio**, así que cada integrante debe crear y guardar la suya:
 
-1. Descargar o clonar el repositorio.
-2. Abrir `BiteFlow.sln` con Visual Studio 2022.
-3. Restaurar los paquetes del proyecto.
-4. Configurar `DefaultConnection` en `BiteFlow.Web/appsettings.json` para que apunte a la instancia de SQL Server que se utilizará.
-5. Preparar la base de datos ejecutando, en este orden, los scripts de `BiteFlow.Web/Data/Sp/`:
-   - `01_schema.sql`
-   - `sp_registrar_pago.sql`
-   - `sp_reporte_ventas_paginado.sql`
-   - `02_seed.sql`
-6. Ejecutar el proyecto `BiteFlow.Web` desde Visual Studio.
+1. Crea una clave gratis en [Google AI Studio](https://aistudio.google.com/apikey).
+2. En Visual Studio, haz clic derecho sobre el proyecto `BiteFlow.Web` → **Administrar secretos de usuario** y escribe:
+   ```json
+   {
+     "Gemini:ApiKey": "TU_CLAVE_AQUI"
+   }
+   ```
+   También puedes hacerlo desde una terminal en la carpeta `BiteFlow.Web`:
+   ```
+   dotnet user-secrets set "Gemini:ApiKey" "TU_CLAVE_AQUI"
+   ```
+3. Reinicia la aplicación.
 
-**Importante sobre los usuarios:** el script `02_seed.sql` no crea usuarios de prueba. Se puede registrar un cliente desde la web. Para probar los perfiles Administrador y Cajero, deben crearse los usuarios correspondientes en SQL con una contraseña almacenada en el formato compatible con `PasswordHasher` del proyecto.
+> Nunca subas la clave al repositorio ni la compartas por mensajes. Si se sube por error, crea una nueva en Google AI Studio y elimina la anterior.
 
-## 8. División del trabajo del equipo
+Los datos que muestra el chatbot (WhatsApp, horario y dirección) se cambian en la sección `Chatbot` de `appsettings.json`.
 
-La siguiente es una propuesta de división por módulos. El equipo debe colocar los nombres de los responsables y confirmar la asignación antes de empezar. Cada integrante debe trabajar en su parte, probarla y subir sus propios cambios al repositorio.
+### Usuarios de prueba
 
-### Integrante 1 — Productos y categorías
+El script `02_seed.sql` **no crea usuarios**.
 
-**Objetivo:** mantener la información que aparece en la carta del restaurante.
+- **Cliente:** regístrate desde la web.
+- **Cajero y Administrador:** registra un cliente desde la web y luego cambia su rol en la tabla `Usuario` (columna `IdRol`; los valores están en la tabla `Rol`). Así la contraseña queda guardada en el formato correcto.
 
-**Qué debe revisar o completar:**
-- Listar los productos y sus categorías.
-- Registrar productos con su nombre, descripción, precio, imagen y disponibilidad.
-- Crear y administrar categorías.
-- Comprobar que los productos estén asociados a la categoría correcta.
-- Probar que los cambios se reflejen en la carta.
+## 7. Equipo y módulos
 
-**Carpetas principales:** `Controllers/ProductosController.cs`, `Controllers/CategoriasController.cs`, `Data/`, `Models/`, `Views/Productos/` y `Views/Categorias/`.
-
-### Integrante 2 — Carrito y pedidos
-
-**Objetivo:** revisar el proceso que sigue el cliente desde que elige productos hasta que confirma un pedido.
-
-**Qué debe revisar o completar:**
-- Agregar productos al carrito.
-- Cambiar cantidades, quitar productos y vaciar el carrito.
-- Verificar el cálculo del importe.
-- Confirmar pedidos y guardar sus detalles.
-- Consultar el historial y el detalle de los pedidos del cliente.
-- Probar que un cliente solo pueda consultar sus propios pedidos.
-
-**Carpetas principales:** `Controllers/CarritoController.cs`, `Controllers/PedidosController.cs`, `Data/`, `Models/`, `Views/Carrito/` y `Views/Pedidos/`.
-
-### Integrante 3 — Pagos y comprobantes
-
-**Objetivo:** revisar el registro de los pagos de los pedidos.
-
-**Qué debe revisar o completar:**
-- Mostrar los pedidos pendientes de pago.
-- Registrar el método y el monto del pago.
-- Verificar que el pago corresponda al pedido correcto.
-- Revisar la respuesta del registro y el número de comprobante.
-- Probar los casos de pago correcto y de datos no válidos.
-
-**Carpetas principales:** `Controllers/PagosController.cs`, `Data/PagoRepository.cs`, `Data/Sp/sp_registrar_pago.sql`, `Models/` y `Views/Pagos/`.
-
-### Integrante 4 — Usuarios, acceso y permisos
-
-**Objetivo:** revisar el ingreso al sistema y que cada perfil tenga acceso únicamente a las opciones que le corresponden.
-
-**Qué debe revisar o completar:**
-- Probar el registro de clientes y el inicio y cierre de sesión.
-- Revisar los perfiles Cliente, Cajero y Administrador.
-- Verificar las restricciones de acceso a cada módulo.
-- Revisar el listado y el estado de los usuarios desde administración.
-- Probar accesos permitidos y denegados.
-
-**Carpetas principales:** `Controllers/AccountController.cs`, `Controllers/UsuariosController.cs`, `Data/AuthRepository.cs`, `Data/UsuarioRepository.cs`, `Data/PasswordHasher.cs`, `Models/` y `Views/Account/` y `Views/Usuarios/`.
-
-### Integrante 5 — Administración y reportes (si el equipo tiene cinco integrantes)
-
-**Objetivo:** revisar el panel administrativo y la consulta de resultados de ventas.
-
-**Qué debe revisar o completar:**
-- Verificar el acceso al panel de administración.
-- Consultar reportes por fecha.
-- Revisar los datos mostrados y la paginación.
-- Probar búsquedas con distintos rangos de fechas.
-
-**Carpetas principales:** `Controllers/HomeController.cs`, `Controllers/ReportesController.cs`, `Data/PagoRepository.cs`, `Data/Sp/sp_reporte_ventas_paginado.sql`, `Models/` y `Views/Home/` y `Views/Reportes/`.
-
-> Si el equipo tiene menos integrantes, pueden combinar módulos relacionados. La asignación final debe acordarse entre todos para evitar que dos personas modifiquen la misma parte sin coordinarse.
-
-## 9. Forma de trabajo y entrega de avances
-
-1. Antes de modificar archivos, cada integrante debe actualizar su copia del repositorio.
-2. Debe trabajar principalmente en el módulo que le fue asignado.
-3. Antes de subir cambios, debe ejecutar el proyecto y probar las funciones que modificó.
-4. Debe guardar avances mediante commits con mensajes claros, por ejemplo: `Actualiza gestión de categorías` o `Corrige confirmación de pedidos`.
-5. Debe comunicar al equipo qué archivos modificó y qué pruebas realizó.
-6. Si necesita cambiar algo que afecta a otro módulo, debe coordinarlo con el responsable de esa parte.
-7. Al integrar los cambios, el equipo debe ejecutar el proyecto completo y comprobar el recorrido desde la carta hasta el pedido y el pago.
-
-## 10. ¿Qué debe entregar cada integrante?
-
-Cada responsable debe dejar:
-
-- Su módulo revisado y funcionando según lo solicitado.
-- Los cambios guardados en el repositorio mediante uno o más commits propios.
-- Una breve explicación de qué hizo.
-- Una evidencia de las pruebas realizadas (capturas o demostración).
-- Una lista de los problemas que encontró y, si quedaron pendientes, qué falta resolver.
-
-## 11. Acuerdos del equipo
-
-| Módulo | Responsable | Estado / observaciones |
+| Integrante | Módulo | Archivos principales |
 |---|---|---|
-| Productos y categorías | Por asignar | Por revisar |
-| Carrito y pedidos | Por asignar | Por revisar |
-| Pagos y comprobantes | Por asignar | Por revisar |
-| Usuarios y permisos | Por asignar | Por revisar |
-| Administración y reportes | Por asignar / combinar | Por revisar |
+| **Raúl** | Cliente: carta, carrito y pedidos | `HomeController` (carta), `CarritoController`, `PedidosController`, `CarritoRepository`, `PedidoRepository`, `Views/Home/`, `Views/Carrito/`, `Views/Pedidos/` |
+| **Valeria** | Acceso, caja y chatbot | `AccountController`, `PagosController`, `AuthRepository`, `PasswordHasher`, `PagoRepository`, `Data/Sp/sp_registrar_pago.sql`, `Views/Account/`, `Views/Pagos/`, chat flotante |
+| **Javier** | Administración y reportes | `ProductosController`, `CategoriasController`, `UsuariosController`, `ReportesController`, `ProductoRepository`, `UsuarioRepository`, `Data/Sp/sp_reporte_ventas_paginado.sql`, `Views/Productos/`, `Views/Categorias/`, `Views/Usuarios/`, `Views/Reportes/` |
 
-**Nota:** esta guía explica el propósito del sistema y propone cómo organizar el trabajo. No significa que todos los módulos estén terminados al mismo nivel: cada integrante debe revisar el código existente, comprobar su funcionamiento y completar lo que el equipo acuerde.
+## 8. Forma de trabajo
+
+1. Antes de empezar, actualiza tu copia con `git pull`.
+2. Trabaja en tu módulo, en una rama propia (`feature/<modulo>`).
+3. Prueba lo que cambiaste antes de subirlo.
+4. Haz commits pequeños y claros, por ejemplo: `Carrito: corrige el cálculo del total`.
+5. Abre un Pull Request hacia `main`.
+6. Si tu cambio afecta a otro módulo, avisa a su responsable.
+7. Al unir todo, prueba el recorrido completo: carta → pedido → pago.
+
+Más detalles en [CONTRIBUTING.md](CONTRIBUTING.md). No subas `bin/`, `obj/`, `.vs/`, contraseñas ni claves.
+
+## 9. Qué debe entregar cada integrante
+
+- Su módulo funcionando.
+- Sus cambios guardados en commits propios.
+- Una breve explicación de lo que hizo.
+- Evidencia de las pruebas (capturas o demostración).
+- La lista de problemas encontrados y lo que quedó pendiente.
+
+> Esta guía explica el sistema y cómo trabajar en él. No significa que todos los módulos estén terminados al mismo nivel: cada integrante debe revisar su parte y completar lo que haga falta.
