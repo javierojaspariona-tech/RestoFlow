@@ -189,6 +189,11 @@ a {
     display: none;
 }
 
+.btn_minus, 
+.btn_plus{
+    font-weight:bold;
+}
+
 /* ---------- Cabecera de página ---------- */
 .page-head {
     display: flex;
@@ -300,6 +305,8 @@ a.card-link {
 
 .qty-input {
     width: 80px;
+    user-select:none;
+    pointer-events:none;
 }
 
 .pay-select {

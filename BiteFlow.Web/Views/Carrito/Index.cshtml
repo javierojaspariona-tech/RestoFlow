@@ -34,9 +34,9 @@
                                 
 
 
-                                <button type="button" onclick="CambiarCantidad(this, -1)" class="btn btn-sm btn-line">-</button>
-                                <input type="number" name="cantidad" value="@i.Cantidad" min="0" max="10" class="form-control form-control-sm qty-input" placeholder="Max 10" required/>
-                                <button type="button" onclick="CambiarCantidad(this, +1)" class="btn btn-sm btn-line">+</button>
+                                <button type="button" onclick="CambiarCantidad(this, -1)" class="btn btn-sm btn-line btn_minus">-</button>
+                                <input type="number" name="cantidad" value="@i.Cantidad" min="0" max="15" class="form-control form-control-sm qty-input" readonly/>
+                                <button type="button" onclick="CambiarCantidad(this, +1)" class="btn btn-sm btn-line btn_plus">+</button>
                                 
                             </form>
                         </td>
@@ -44,7 +44,7 @@
                         <td class="text-end">
                             <form asp-action="Quitar" method="post" class="m-0">
                                 <input type="hidden" name="id" value="@i.IdProducto" />
-                                <button class="btn btn-sm btn-line-danger" aria-label="Quitar"><i class="bi bi-trash"></i></button>
+                                <button class="btn btn-sm btn-line-danger " aria-label="Quitar"><i class="bi bi-trash"></i></button>
                             </form>
                         </td>
                     </tr>
@@ -140,6 +140,7 @@
             }
             
         });
+
         //Funcion para cambiar la cantidad en el form del pedido.
         function CambiarCantidad(boton, valor)
             {
@@ -149,7 +150,7 @@
                 cantidad.value = Number(cantidad.value) + valor; //Aplica valor
 
                 if(cantidad.value < 0) cantidad.value = 0;//Valida limites
-                if(cantidad.value > 99) cantidad.value = 99;
+                if(cantidad.value > 15) cantidad.value = 15;
 
                 formulario.requestSubmit();//Actualiza form (vista)
             }
@@ -175,24 +176,5 @@
                     document.querySelector(".validar-vaciado-carrito").style.display = "none";
                 }
             }
-
-document.querySelectorAll('.qty-input').forEach(input => {
-
-    input.addEventListener('input', function () {
-
-        if (this.value > 10) {
-            this.value = 10;
-        }
-
-        if (this.value < 0) {
-            this.value = 0;
-        }
-
-    });
-
-});
-
-
-
     </script>
 }
